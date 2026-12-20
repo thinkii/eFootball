@@ -6,7 +6,6 @@
 <title>x.com/thinkiiCS</title>
 <link rel="icon" href="https://i.imgur.com/0veeKSh.png" type="image/png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 (function(){
   var q=matchMedia('(max-width:640px),(pointer:coarse) and (max-height:500px)'),t=matchMedia('(max-width:1024px)');
@@ -120,8 +119,6 @@
   #search:focus{box-shadow:inset 0 0 0 1.5px var(--accent),var(--glass-shadow);transform:scale(1.01);}
 
   .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.5rem;}
-  body:not([data-page="habilidades"]) .controls,
-  body:not([data-page="habilidades"]) #edit-btn{display:none;}
   .filter-btn{
     border-radius:980px;padding:7px 15px;font-size:12.5px;font-weight:590;color:var(--text2);cursor:pointer;
     transition:transform 0.26s var(--spring),box-shadow 0.22s var(--smooth);
@@ -448,9 +445,6 @@ h1{font-size:24px;font-weight:750;}
 
 /* ===== MÓVIL: barra inferior, 1 columna, chips con scroll ===== */
 [data-device=mobile] .container{padding:1.25rem 1rem calc(104px + env(safe-area-inset-bottom,0px));}
-[data-device=mobile] h1{font-size:19px;}
-[data-device=mobile] #edit-btn{padding:0;width:var(--ctl);justify-content:center;font-size:0;gap:0;}
-[data-device=mobile] #edit-btn i{font-size:17px;}
 [data-device=mobile] .controls{flex-direction:column;align-items:stretch;gap:10px;}
 [data-device=mobile] .controls .sort-group{display:grid;grid-template-columns:1fr 1fr;}
 [data-device=mobile] .controls .order-label{margin-bottom:-4px;}
@@ -475,19 +469,69 @@ h1{font-size:24px;font-weight:750;}
 [data-device=mobile] .float-bubbles{position:static;justify-content:center;padding:0 0 1rem;}
 [data-device=mobile] .float-bubble{width:42px;height:42px;}
 @media (hover:none){.stat-card[data-pending]:hover::after{display:none;}}
+
+/* ===== v3: logo, editar, navegación fluida, filtros centrados ===== */
+.header-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-bottom:1.5rem;}
+.header-top h1.logo{grid-column:2;display:flex;justify-content:center;}
+.header-top #edit-btn{grid-column:3;justify-self:end;}
+.site-logo{display:block;height:46px;width:auto;max-width:100%;}
+html:not([data-mode=dark]) .logo-dark,html[data-mode=dark] .logo-light{display:none;}
+#edit-btn{padding:0 16px;justify-content:center;white-space:nowrap;}
+.page-nav{position:relative;overflow:visible;}
+.page-tab{position:relative;z-index:1;}
+.page-nav .page-tab.active{background:transparent;box-shadow:none;color:#fff;}
+.nav-pill{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:980px;background:var(--accent);box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 40%,transparent);transition:transform .5s var(--spring),width .5s var(--spring),height .3s ease;}
+.filters,.dfilters{justify-content:center;}
+[data-device=mobile] .site-logo{height:32px;}
+[data-device=mobile] #edit-btn{width:var(--ctl);padding:0;}
+[data-device=mobile] #edit-btn span{display:none;}
+[data-device=mobile] .nav-pill{border-radius:17px;}
+[data-device=mobile] .filters,[data-device=mobile] .dfilters{justify-content:flex-start;}
+[data-device=mobile] .filters>:first-child,[data-device=mobile] .dfilters>:first-child{margin-left:auto;}
+[data-device=mobile] .filters>:last-child,[data-device=mobile] .dfilters>:last-child{margin-right:auto;}
+
+/* ===== v4: rendimiento (animación fluida) ===== */
+body::before{filter:none !important;will-change:transform;}
+html.navigating body::before{animation-play-state:paused;}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.nav-pill{will-change:transform,width;}
+@media (prefers-reduced-motion:reduce){.nav-pill{transition-duration:.35s !important;transition-timing-function:ease-out !important;}}
+
+/* ===== v5: buscador y botón Editar con entrada/salida fluida ===== */
+.controls-wrap{display:grid;grid-template-rows:1fr;margin:-10px -10px -10px;transition:grid-template-rows .75s cubic-bezier(.45,.05,.25,1),margin .75s cubic-bezier(.45,.05,.25,1);}
+.controls-clip{min-height:0;overflow:hidden;opacity:1;transform:none;transition:opacity .35s ease .08s,transform .75s cubic-bezier(.45,.05,.25,1),visibility 0s;}
+.controls-wrap .controls{margin:0 0 1.25rem;padding:10px;}
+body:not([data-page="habilidades"]) .controls-wrap{grid-template-rows:0fr;margin:0;}
+body:not([data-page="habilidades"]) .controls-clip{opacity:0;transform:translateY(-10px);visibility:hidden;transition:opacity .25s ease,transform .75s cubic-bezier(.45,.05,.25,1),visibility 0s .75s;}
+#edit-btn{transition:opacity .3s ease .1s,visibility 0s,transform .26s var(--spring),box-shadow .22s var(--smooth),color .2s ease;}
+body:not([data-page="habilidades"]) #edit-btn{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s .25s;}
+/* ===== v6: fundido cruzado entre páginas ===== */
+body{overflow-anchor:none;}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+@keyframes pageOut{from{opacity:1;transform:none;}to{opacity:0;transform:translateY(-6px);}}
+.page-view.active{animation:pageIn .4s cubic-bezier(.22,1,.36,1);}
+.page-view.active.leaving{animation:pageOut .2s ease-in forwards;pointer-events:none;}
+
+/* ===== v7: descripción que se desliza al abrir ===== */
+.grid{align-items:start;}
+.card .desc{display:grid;grid-template-rows:0fr;max-height:none;margin-top:0;opacity:0;overflow:visible;transition:grid-template-rows .95s cubic-bezier(.45,.05,.25,1),margin-top .95s cubic-bezier(.45,.05,.25,1),opacity .65s ease;}
+.card .desc-in{min-height:0;overflow:hidden;transform:translateY(-8px);transition:transform .95s cubic-bezier(.45,.05,.25,1);}
+.card.open .desc{grid-template-rows:1fr;max-height:none;margin-top:8px;opacity:1;transition-delay:0s,0s,.12s;}
+.card.open .desc-in{transform:none;}
+.dc-body{transition:grid-template-rows .95s cubic-bezier(.45,.05,.25,1),opacity .65s ease .1s;}
+.dc-inner{transform:translateY(-8px);transition:transform .95s cubic-bezier(.45,.05,.25,1);}
+.dcard.open .dc-inner{transform:none;}
+.card,.dcard{transition:box-shadow .26s var(--smooth),transform .28s var(--spring),background .9s ease,border-color .9s ease;}
 </style>
 </head>
 <body data-page="habilidades">
 <div class="container">
   <div class="header-top">
-    <h1>
-      <img src="https://i.imgur.com/0veeKSh.png" class="site-favicon" alt="eFootball">
-      Habilidades eFootball de <a href="https://x.com/thinkiiCS" target="_blank" rel="noopener noreferrer">@thinkiiCS</a>
-    </h1>
-    <button class="btn" id="edit-btn" onclick="window.open('https://github.com/thinkii/eFootball/edit/main/index.html#L731','_blank')"><i class="ti ti-edit"></i> Editar</button>
+    <h1 class="logo"><img class="site-logo logo-dark" src="https://img.konami.com/efootball/s/img/page/guidelines/thumbnail_efootball_logo_horizontal_white.webp" alt="eFootball"><img class="site-logo logo-light" src="https://www.konami.com/efootball/s/img/page/guidelines/thumbnail_efootball_logo_horizontal_black.webp" alt="eFootball"></h1>
+    <button class="btn" id="edit-btn" aria-label="Editar" onclick="window.open('https://github.com/thinkii/eFootball/edit/main/index.html#L775','_blank')"><i class="ti ti-edit"></i><span>Editar</span></button>
   </div>
 
-  <div class="controls">
+  <div class="controls-wrap"><div class="controls-clip"><div class="controls">
     <div class="search-wrap">
       <i class="ti ti-search"></i>
       <input id="search" type="text" placeholder="Buscar habilidad..." oninput="render()">
@@ -497,10 +541,11 @@ h1{font-size:24px;font-weight:750;}
       <button class="sort-btn" onclick="setSort('score')">Puntuación</button>
       <button class="sort-btn active" onclick="setSort('alpha')">Alfabético</button>
     </div>
-  </div>
+  </div></div></div>
 
   <!-- Page nav -->
   <div class="page-nav">
+    <span class="nav-pill"></span>
     <button class="page-tab active" onclick="showPage('habilidades')"><i class="ti ti-ball-football"></i><span class="full">Habilidades</span><span class="short">Habilidades</span></button>
     <button class="page-tab" onclick="showPage('configuraciones')"><i class="ti ti-settings"></i><span class="full">Configuraciones</span><span class="short">Ajustes</span></button>
     <button class="page-tab" onclick="showPage('descripcion')"><i class="ti ti-list-details"></i><span class="full">Descripción habilidades</span><span class="short">Guía</span></button>
@@ -512,17 +557,6 @@ h1{font-size:24px;font-weight:750;}
 
   <!-- Stats row -->
   <div class="stats-row" id="stats-row"></div>
-
-  <!-- Toggle chart -->
-  <button class="toggle-chart-btn" id="toggle-chart-btn" onclick="toggleChart()">
-    <i class="ti ti-chart-bar" style="font-size:13px;vertical-align:-1px;"></i>Mostrar gráfico
-  </button>
-
-  <!-- Chart -->
-  <div class="chart-wrap" id="chart-wrap">
-    <div class="chart-title"><i class="ti ti-chart-bar" style="font-size:11px;vertical-align:-1px;margin-right:4px;"></i>Habilidades por categoría</div>
-    <div class="chart-inner"><canvas id="catChart" role="img" aria-label="Gráfico de habilidades por categoría"></canvas></div>
-  </div>
 
   <!-- Pending -->
   <div class="pending-section" id="pending-section"></div>
@@ -699,11 +733,22 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 
 const PAGES = ['habilidades','configuraciones','descripcion'];
 function showPage(id) {
-  PAGES.forEach(p => {
-    document.getElementById('page-'+p).classList.toggle('active', p===id);
-  });
+  clearTimeout(window._viewT);
+  const cur = document.querySelector('.page-view.active');
+  const next = document.getElementById('page-'+id);
   document.querySelectorAll('.page-tab').forEach((t,i) => t.classList.toggle('active', PAGES[i]===id));
   document.body.dataset.page = id;
+  const r = document.documentElement; r.classList.add('navigating');
+  clearTimeout(window._navT); window._navT = setTimeout(() => r.classList.remove('navigating'), 900);
+  moveNavPill();
+  PAGES.forEach(p => { const e = document.getElementById('page-'+p); if (e !== cur && e !== next) e.classList.remove('active','leaving'); });
+  next.classList.remove('leaving');
+  if (cur === next) return;
+  if (cur) cur.classList.add('leaving');
+  window._viewT = setTimeout(() => {
+    if (cur) cur.classList.remove('active','leaving');
+    next.classList.add('active');
+  }, 200);
 }
 
 function switchCtrlTab(btn, tab) {
@@ -787,8 +832,6 @@ const allSkills = [
 const MAX = 15;
 const CAT_ORDER = ['Habilidades defensivas','Habilidades de regate','Habilidades de pase','Habilidades de tiro','Otras habilidades'];
 let currentCat = 'Todas', currentSort = 'alpha', darkMode = true;
-let chartInstance = null;
-let chartVisible = false;
 
 function getScore(name) {
   for (const [k,v] of Object.entries(scores)) {
@@ -805,19 +848,6 @@ function toggleDark() {
     const el = document.getElementById(id);
     if (el) el.innerHTML = label;
   });
-  if (chartVisible) renderChart();
-}
-
-function toggleChart() {
-  chartVisible = !chartVisible;
-  const wrap = document.getElementById('chart-wrap');
-  const btn = document.getElementById('toggle-chart-btn');
-  wrap.classList.toggle('visible', chartVisible);
-  btn.classList.toggle('active', chartVisible);
-  btn.innerHTML = chartVisible
-    ? '<i class="ti ti-chart-bar" style="font-size:13px;vertical-align:-1px;"></i>Ocultar gráfico'
-    : '<i class="ti ti-chart-bar" style="font-size:13px;vertical-align:-1px;"></i>Mostrar gráfico';
-  if (chartVisible) renderChart();
 }
 
 function setSort(s) {
@@ -831,11 +861,9 @@ function setSort(s) {
 function setFilter(cat) {
   currentCat = cat;
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
-  const chartWrap = document.getElementById('chart-wrap');
   const statsRow = document.getElementById('stats-row');
   const pendingSec = document.getElementById('pending-section');
   const sidebar = document.getElementById('sidebar');
-  chartWrap.style.display = cat === 'Todas' ? (chartVisible ? 'block' : 'none') : 'none';
   statsRow.style.display = cat === 'Todas' ? '' : 'none';
   pendingSec.style.display = cat === 'Todas' ? '' : 'none';
   render();
@@ -857,7 +885,7 @@ function makeCard(name, desc, col) {
         <span class="count-badge" style="color:${col.bar}">${count}</span>
       </div>
     </div>
-    <div class="desc">${desc}</div>
+    <div class="desc"><div class="desc-in">${desc}</div></div>
   </div>`;
 }
 
@@ -896,59 +924,6 @@ function renderPending() {
   document.getElementById('pending-section').innerHTML = `
     <div class="pending-title"><i class="ti ti-alert-circle" style="font-size:11px;"></i>Pendientes (${pending.length})</div>
     <div class="pending-grid">${pending.map(([n]) => `<span class="pending-pill">${n}</span>`).join('')}</div>`;
-}
-
-function renderChart() {
-  // Sum of scores per category
-  const catCounts = CAT_ORDER.map(cat => allSkills.filter(s=>s[1]===cat).reduce((sum,s)=>{
-    const sc = getScore(s[0]);
-    return sum + (sc !== null ? sc : 0);
-  }, 0));
-  const labels = ['Defensivas','Regate','Pase','Tiro','Otras'];
-  const barColors = CAT_ORDER.map(c => CAT_COLORS[c].bar);
-
-  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
-  const canvas = document.getElementById('catChart');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const textColor = darkMode ? '#898781' : '#52514e';
-  const gridColor = darkMode ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
-  chartInstance = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels,
-      datasets: [
-        { label: 'Habilidades', data: catCounts, backgroundColor: barColors, borderRadius: 4, borderSkipped: false }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          callbacks: { label: ctx => ` ${ctx.raw} puntos` }
-        }
-      },
-      scales: {
-        x: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false }, border: { display: false } },
-        y: { ticks: { color: textColor, font: { size: 11 }, stepSize: 1 }, grid: { color: gridColor }, border: { display: false } }
-      },
-      onClick: (event, elements) => {
-        if (elements.length > 0) {
-          const idx = elements[0].index;
-          const cat = CAT_ORDER[idx];
-          // Make sure we're in "Todas" view first
-          if (currentCat !== 'Todas') {
-            setFilter('Todas');
-            
-            setTimeout(() => scrollToSection(cat), 100);
-          } else {
-            scrollToSection(cat);
-          }
-        }
-      }
-    }
-  });
 }
 
 function render() {
@@ -1103,6 +1078,22 @@ document.getElementById('desc-content').addEventListener('click', e => {
 });
 renderDescFilters();
 renderDesc();
+
+function moveNavPill(instant){
+  const nav=document.querySelector('.page-nav'),pill=nav&&nav.querySelector('.nav-pill'),tab=nav&&nav.querySelector('.page-tab.active');
+  if(!pill||!tab||!tab.offsetWidth)return;
+  if(instant)pill.style.transition='none';
+  pill.style.width=tab.offsetWidth+'px';pill.style.height=tab.offsetHeight+'px';
+  pill.style.transform='translate('+tab.offsetLeft+'px,'+tab.offsetTop+'px)';
+  if(instant){pill.offsetWidth;pill.style.transition='';}
+}
+moveNavPill(true);
+let navW=0;const navEl=document.querySelector('.page-nav');
+function navResized(){const w=navEl.offsetWidth;if(w!==navW){navW=w;moveNavPill(true);}}
+navResized();
+window.addEventListener('resize',navResized);
+if(window.ResizeObserver)new ResizeObserver(navResized).observe(navEl);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>moveNavPill(true));
 </script>
 
 <!-- Bolitas flotantes: cambia la imagen (src) y el enlace (href) de cada una -->
